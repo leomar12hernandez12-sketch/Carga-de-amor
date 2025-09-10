@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💌</text></svg>">
+    <title>Un Mensaje Especial para Ti</title>
+    <style>
+        :root {
+            --tamano-sobre: 200px;
+            --color-principal: #f6e6e8; /* Rosado muy claro */
+            --color-sombra: rgba(0, 0, 0, 0.1);
+            --color-destello: rgba(255, 255, 255, 0.5);
+            --color-carta: #fffaf0; /* Blanco marfil */
+            --color-solapa-superior: #e0b1cb; /* Rosa oscuro */
+            --color-solapa-lateral: #e6b0c2; /* Rosa intermedio */
+            --color-corazon-envoltura: #e04a4a;
+            --color-texto: #4a4a4a; /* Gris oscuro para el texto */
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #fce6e8;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            color: var(--color-texto);
+        }
+
+        /* --- Loader --- */
+        #loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--color-principal);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            transition: opacity 1s ease-out;
+        }
+
+        #loader.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+        
+        .loader-icon {
+            font-size: 5rem;
+            animation: bounce 1s infinite ease-in-out;
+        }
+
+        .progress-bar-container {
+            width: 200px;
+            height: 5px;
+            background-color: rgba(0, 0, 0, 0.1);
+            border-radius: 5px;
+            margin-top: 20px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: #e04a4a;
+            width: 0;
+            transition: width 0.3s ease-in-out;
+        }
+
+        #progress-percentage {
+            margin-top: 10px;
+            font-size: 0.9rem;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* --- Contenido Principal --- */
+        .main-content {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .main-content.visible {
+            display: block;
+        }
+
+        /* --- Animación de los Corazones flotantes --- */
+        .corazon-magico {
+            position: fixed;
+            font-size: var(--fs);
+            color: var(--color-corazon-envoltura);
+            pointer-events: none;
+            will-change: transform, opacity;
+            animation: moveHeart var(--dur) ease-in forwards;
+            z-index: 99;
+            text-shadow: 0 0 5px rgba(255, 0, 0, 0.5);
+        }
+
+        @keyframes moveHeart {
+            0% {
+                opacity: 1;
+                transform: translate(0, 0) scale(1) rotate(0deg);
+            }
+            50% {
+                transform: translate(var(--x-mid), var(--y-mid)) scale(1.2) rotate(var(--r-mid));
+                opacity: 0.8;
+            }
+            100% {
+                opacity: 0;
+                transform: translate(var(--x-end), var(--y-end)) scale(var(--s-end)) rotate(var(--r-end));
+            }
+        }
+        
+        /* --- Estructura del Sobre --- */
+        .contenedor {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        .envoltura-sobre {
+            position: relative;
+            width: var(--tamano-sobre);
+            height: var(--tamano-sobre);
+            background-color: var(--color-principal);
+            border-radius: 10px;
+            box-shadow: 0 10px 30px var(--color-sombra);
+            cursor: pointer;
+            transition: transform 0.8s ease-in-out;
+            transform-style: preserve-3d;
+            transform: rotateX(0deg);
+        }
+
+        .sobre {
+            width: 100%;
+            height: 100%;
+            background-color: var(--color-principal);
+            position: absolute;
+            border-radius: 10px;
+            z-index: 10;
+        }
+
+        .solapa {
+            position: absolute;
+            background-color: var(--color-principal);
+            transition: transform 0.8s cubic-bezier(0.68, -0.55, 0.27, 1.55), background-color 0.8s;
+            transform-origin: bottom center;
+            z-index: 11;
+        }
+
+        .solapa-superior {
+            width: 100%;
+            height: 100%;
+            top: -50%;
+            left: 0;
+            transform: rotateX(180deg);
+            background-color: var(--color-solapa-superior);
+            border-bottom-left-radius: 50% 10px;
+            border-bottom-right-radius: 50% 10px;
+        }
+        
+        .solapa-derecha, .solapa-izquierda {
+            width: 50%;
+            height: 100%;
+            top: 0;
+            background-color: var(--color-solapa-lateral);
+            transform: rotateY(0deg);
+        }
+        
+        .solapa-derecha {
+            right: -25%;
+            transform: rotateY(-90deg);
+            border-top-left-radius: 10px;
+            border-bottom-left-radius: 10px;
+        }
+        
+        .solapa-izquierda {
+            left: -25%;
+            transform: rotateY(90deg);
+            border-top-right-radius: 10px;
+            border-bottom-right-radius: 10px;
+        }
+        
+        /* --- Corazón de la Envoltura --- */
+        .corazon {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 15px;
+            height: 15px;
+            background-color: var(--color-corazon-envoltura);
+            transform: translate(-50%, -50%) rotate(45deg);
+            z-index: 15;
+            transition: all 0.5s ease-in-out;
+        }
+
+        .corazon::before, .corazon::after {
+            content: '';
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            background-color: var(--color-corazon-envoltura);
+            border-radius: 50%;
+        }
+
+        .corazon::before { top: -7.5px; left: 0; }
+        .corazon::after { top: 0; left: 7.5px; }
+
+        /* --- Carta interior --- */
+        .carta {
+            position: absolute;
+            width: 90%;
+            height: 90%;
+            background-color: var(--color-carta);
+            border-radius: 10px;
+            box-shadow: 0 5px 15px var(--color-sombra);
+            z-index: 9;
+            transform: translateY(0) scale(0.9);
+            transition: transform 1s ease-in-out, top 1s, width 1s, height 1s, opacity 1s;
+            opacity: 0;
+        }
+
+        .contenido {
+            padding: 20px;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            text-align: left;
+        }
+        .fecha { display: block; text-align: right; margin-bottom: 15px; font-style: italic; font-size: 0.8em; }
+        .saludo { margin: 0; font-weight: 600; margin-bottom: 10px; }
+        .cuerpo { margin: 10px 0; }
+        .firma { margin-top: 20px; font-weight: bold; text-align: right; }
+        .bloque-firma { text-align: right; margin-top: 30px; }
+        .imagen-recuerdo {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 2px solid var(--color-solapa-superior);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            margin-bottom: 10px;
+            float: right;
+            margin-left: 15px;
+        }
+
+        /* --- Estados de la animación --- */
+        .envoltura-sobre.abierto {
+            transform: rotateX(180deg);
+        }
+
+        .envoltura-sobre.abierto .corazon {
+            opacity: 0;
+            transform: translate(-50%, -50%) rotate(45deg) scale(0);
+        }
+
+        .envoltura-sobre.abierto .solapa-superior {
+            transform: rotateX(0deg);
+        }
+
+        .envoltura-sobre.abierto .carta {
+            transform: translateY(-20px) scale(1.1);
+            opacity: 1;
+        }
+
+        @keyframes sacar-carta {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-500px); }
+        }
+
+        .envoltura-sobre.cerrando .carta {
+            animation: sacar-carta 1s forwards;
+        }
+
+        /* --- Responsividad --- */
+        @media (max-width: 768px) {
+            :root {
+                --tamano-sobre: 150px;
+            }
+
+            .main-content h1 {
+                font-size: 1.5rem;
+            }
+
+            .loader-icon {
+                font-size: 3rem;
+            }
+
+            .carta {
+                transition: transform 1s ease-in-out;
+            }
+
+            .envoltura-sobre.abierto .carta {
+                transform: translateY(-50px) scale(1.1);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="loader">
+        <div class="loader-icon">💌</div>
+        <div class="progress-bar-container">
+            <div id="progress-bar" class="progress-bar"></div>
+        </div>
+        <div id="progress-percentage">0%</div>
+    </div>
+    
+    <main class="main-content">
+        <h1>Un Mensaje Especial para Ti</h1>
+        <div class="contenedor">
+            <div class="envoltura-sobre">
+                <div class="sobre"></div>
+                <div class="solapa solapa-superior"></div>
+                <div class="solapa solapa-derecha"></div>
+                <div class="solapa solapa-izquierda"></div>
+                <div class="corazon"></div>
+                <div class="carta">
+                    <div class="contenido">
+                        <span class="fecha">Quiero pasar mi tiempo contigo </span>
+                        <p class="saludo">Mi estrella guía,</p>
+                        <p class="cuerpo">Hay universos enteros en tus ojos, y he tenido la suerte de perderme en ellos. No eres un capítulo en mi historia, eres el libro entero.</p>
+                        <p class="cuerpo">Gracias por ser mi calma en medio del caos, y mi más bonita casualidad.</p>
+                        <div class="bloque-firma">
+                            <img src="https://drive.google.com/thumbnail?id=1SsZk-dSh2jGsS2kGgCqhZIgeD9ZUi_jM" alt="Foto de recuerdo" class="imagen-recuerdo">
+                            <p class="firma">Con amor infinito,<br>Leomar</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    <script>
+        window.addEventListener('load', () => {
+            const loader = document.getElementById('loader');
+            const mainContent = document.querySelector('.main-content');
+            const progressBar = document.getElementById('progress-bar');
+            const percentageText = document.getElementById('progress-percentage');
+            
+            const imageUrls = [
+                'https://drive.google.com/thumbnail?id=1uv9wOVYu8h8PbX4EDBPl4YUm0ZMYNOj1',
+                'https://drive.google.com/thumbnail?id=1MD6SmwkJ_5hhSCON1E9oUV6CJqL2BTKb',
+                'https://drive.google.com/thumbnail?id=1SsZk-dSh2jGsS2kGgCqhZIgeD9ZUi_jM'
+            ];
+
+            let imagesLoaded = 0;
+            const totalImages = imageUrls.length;
+
+            if (totalImages === 0) {
+                startApp(); 
+                return;
+            }
+
+            const imageLoaded = () => {
+                imagesLoaded++;
+                let percent = Math.round((imagesLoaded / totalImages) * 100);
+                progressBar.style.width = percent + '%';
+                percentageText.textContent = percent + '%';
+                if (imagesLoaded === totalImages) {
+                    setTimeout(startApp, 500);
+                }
+            };
+
+            imageUrls.forEach(url => {
+                const img = new Image();
+                img.onload = imageLoaded;
+                img.onerror = imageLoaded;
+                img.src = url;
+            });
+
+            function startApp() {
+                loader.classList.add('hidden');
+                loader.addEventListener('transitionend', () => {
+                    loader.style.display = 'none';
+                    mainContent.classList.add('visible');
+                    initializeLetter();
+                }, { once: true });
+            }
+        });
+
+        function initializeLetter() {
+            const envoltura = document.querySelector(".envoltura-sobre");
+            const carta = document.querySelector(".carta");
+
+            let isAnimating = false;
+            let cartaAbierta = false;
+            const esMovil = window.innerWidth <= 768;
+
+            function gestionarAnimacion(accion) {
+                if (isAnimating) return;
+                isAnimating = true;
+
+                if (accion === 'abrir') {
+                    envoltura.classList.add('abierto');
+                    
+                    if (esMovil) {
+                        setTimeout(() => {
+                            carta.style.top = '15px';
+                            carta.style.transform = 'translateX(-50%)';
+                            carta.style.width = '95vw';
+                            carta.style.height = 'calc(100vh - 30px)';
+                        }, 1700);
+                    }
+
+                    carta.addEventListener('animationend', () => {
+                        isAnimating = false;
+                        cartaAbierta =
